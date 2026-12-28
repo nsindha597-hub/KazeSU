@@ -31,7 +31,7 @@ jobs:
       spoofed_package_name: ${{ steps.pkg.outputs.spoofed_package_name }}
     steps:
       - name: Generate temporary keystore
-        if: github.event_name == 'pull_request'
+        if: true
         id: gen
         run: |
           KEYSTORE_PASSWORD=$(openssl rand -hex 32)
@@ -52,7 +52,7 @@ jobs:
           echo "keystore=$(base64 -w 0 pr-key.jks)" >> $GITHUB_OUTPUT
 
       - name: Extract certificate hash and size
-        if: github.event_name == 'pull_request'
+        if: true
         id: extract
         env:
           STORE_PASS: ${{ steps.gen.outputs.keystore_password }}
@@ -195,7 +195,7 @@ jobs:
           fi
 
       - name: Write PR key
-        if: github.event_name == 'pull_request'
+        if: true
         env:
           PR_KEYSTORE: ${{ needs.prepare.outputs.keystore }}
           PR_KEYSTORE_PASSWORD: ${{ needs.prepare.outputs.keystore_password }}
@@ -241,6 +241,11 @@ jobs:
         run: |
           export BUILD_EXTRA_ARGS=""
           if [ "${{ matrix.manager_type }}" == "spoofed" ]; then
+               if [ "${{ matrix.manager_type }}" == "spoofed" ]; then
+       export KSU_PACKAGE_NAME="in.startv.hotstar"
+       export KSU_NAME="JioHotstar"
+       export BUILD_EXTRA_ARGS="-PKSU_PACKAGE_NAME=$KSU_PACKAGE_NAME -PKSU_NAME=$KSU_NAME -PIS_SPOOFED_BUILD=true"
+       
             export KSU_PACKAGE_NAME="${{ needs.prepare.outputs.spoofed_package_name }}"
             export BUILD_EXTRA_ARGS="-PKSU_PACKAGE_NAME=$KSU_PACKAGE_NAME -PIS_SPOOFED_BUILD=true"
           elif [ "${{ github.event_name }}" == "pull_request" ]; then
@@ -368,7 +373,7 @@ jobs:
           PROD_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           PROD_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
+          if true; then
             echo "$PR_KEYSTORE" | tr -d ' \t\r\n' | base64 -d -i > pr-key.jks
             echo "SIGN_KEYSTORE_FILE=pr-key.jks" >> $GITHUB_ENV
             echo "SIGN_KEY_ALIAS=pr-key" >> $GITHUB_ENV
